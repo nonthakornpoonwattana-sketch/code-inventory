@@ -1,0 +1,44 @@
+Sub ClearData_SuperFast()
+
+    Dim ws As Worksheet
+    Dim lastRow As Long
+    Dim i As Long
+    Dim rngClear As Range
+
+    Set ws = ThisWorkbook.Sheets("CUTOUT")
+
+    ' ปิดการทำงานที่ทำให้ช้า
+    Application.ScreenUpdating = False
+    Application.EnableEvents = False
+    Application.Calculation = xlCalculationManual
+
+    ' 🔓 ปลด Protect
+    ws.Unprotect
+
+    lastRow = ws.Cells(ws.Rows.Count, "F").End(xlUp).Row
+
+    For i = 6 To lastRow
+        If Val(ws.Cells(i, "F").Value) = 0 Then
+            
+            If rngClear Is Nothing Then
+                Set rngClear = ws.Range("B" & i & ":E" & i & ",G" & i & ":H" & i & ",J" & i & ":M" & i & ",O" & i & ":Q" & i)
+            Else
+                Set rngClear = Union(rngClear, ws.Range("B" & i & ":E" & i & ",G" & i & ":H" & i & ",J" & i & ":M" & i & ",O" & i & ":Q" & i))
+            End If
+
+        End If
+    Next i
+
+    If Not rngClear Is Nothing Then rngClear.ClearContents
+
+    ' 🔒 ล็อคกลับ
+    ws.Protect
+
+    ' เปิดกลับ
+    Application.Calculation = xlCalculationAutomatic
+    Application.EnableEvents = True
+    Application.ScreenUpdating = True
+
+    MsgBox "เสร็จแล้ว (เร็วขึ้นแน่นอน)", vbInformation
+
+End Sub
